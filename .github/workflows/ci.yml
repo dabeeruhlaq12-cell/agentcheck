@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -e .
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements-dev.txt -e .
+      - run: pytest
+
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -e .
+      - name: Prove every obligation with Z3
+        run: agentcheck prove --smt2 build/smt2
+      - name: Re-check every obligation with cvc5
+        run: python scripts/recheck_with_cvc5.py build/smt2
+      - name: Every guard that should matter has an attack witness
+        run: >
+          agentcheck mutate --require-necessary
+          receive.fresh_id receive.positive_amount receive.known_requester
+          approve.is_open approve.known_approver approve.not_own_invoice approve.not_twice
+          amend.is_open amend.positive_amount reject.is_open
+          pay.is_open pay.enough_approvals pay.ref_not_paid pay.within_budget
+      - name: Attack demo
+        run: python examples/attack_demo.py
+      - name: Evidence report
+        run: agentcheck report -o build/EVIDENCE.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: build/

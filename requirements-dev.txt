@@ -1,0 +1,8 @@
+# Exact versions used in CI, so results are reproducible.
+# Install with:  pip install -r requirements-dev.txt -e .
+z3-solver==5.5.0.0
+cvc5==1.5.0
+hypothesis==6.177.1
+pytest==9.2.0
+ruff==0.17.8
+mypy==2.5.0
