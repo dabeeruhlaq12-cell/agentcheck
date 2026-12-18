@@ -1,7 +1,7 @@
 # AgentCheck
 
 [![CI](https://github.com/dabeeruhlaq12-cell/agentcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/dabeeruhlaq12-cell/agentcheck/actions/workflows/ci.yml)
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 **Proved invariants, and a runtime gate that enforces exactly what was proved, for the actions of AI agents.**
@@ -234,7 +234,7 @@ ruff check . && ruff format --check . && mypy
 pytest
 ```
 
-CI runs the linters, the test-suite on Python 3.10 to 3.13, the Z3 proofs,
+CI runs the linters, the test-suite on Python 3.11 to 3.13, the Z3 proofs,
 the cvc5 re-check, mutation analysis and the attack demo on every push, and
 uploads the evidence report as a build artefact.
 
